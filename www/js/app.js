@@ -51,10 +51,28 @@
     });
   });
   var px = W / 2;
+
+  /* Sahneyi ekrana sığdırır. CSS birimlerine (dvh) güvenmek yerine boyutu kodla hesaplar,
+     böylece eski telefon tarayıcılarında da sahne ekranı kaplamaz. */
+  function fit() {
+    var wide = window.innerWidth >= 900;
+    cv.style.width = '1px'; cv.style.height = '1px';
+    var maxW = Math.max(120, cv.parentElement.clientWidth - 24);
+    var maxH = wide ? window.innerHeight - 90 : window.innerHeight * 0.36;
+    var k = Math.min(maxW / W, maxH / H);
+    cv.style.width = Math.floor(W * k) + 'px';
+    cv.style.height = Math.floor(H * k) + 'px';
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', function () { setTimeout(fit, 200); });
+
   $('fmt').addEventListener('change', function () {
     var f = FORMATS[$('fmt').value];
     cv.width = f[0]; cv.height = f[1]; W = f[0]; H = f[1]; px = W / 2;
+    fit();
   });
+  fit();
+  setTimeout(fit, 300);
 
   /* ---------- ses ---------- */
   $('audFile').addEventListener('change', function (e) {
