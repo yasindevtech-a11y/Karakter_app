@@ -1,0 +1,8 @@
+{
+  "appId": "com.konusankarakter.app",
+  "appName": "Konuşan Karakter",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0e1620"
+  }
+}
