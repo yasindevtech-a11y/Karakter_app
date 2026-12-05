@@ -1,1 +1,163 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1620">
+<title>Konuşan Karakter</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+  <main class="stage-wrap">
+    <canvas id="cv" width="720" height="1280" aria-label="Animasyon sahnesi"></canvas>
+    <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+    <p id="status" role="status" aria-live="polite"></p>
+  </main>
 
+  <div class="side">
+    <div class="panels">
+
+      <!-- KARAKTER -->
+      <section class="panel" id="panel-char">
+        <div class="card">
+          <h2>Karakter resmi</h2>
+          <label for="imgFile">PNG veya JPG seç (şu an örnek karakter yüklü)
+            <input id="imgFile" type="file" accept="image/*">
+          </label>
+          <label><b><span>Karakter boyu</span><output></output></b>
+            <input id="size" type="range" min="25" max="70" value="45"></label>
+        </div>
+
+        <div class="card">
+          <h2>Gövde</h2>
+          <label class="check" for="bodyOn"><input id="bodyOn" type="checkbox" checked> Kafanın altına gövde, kol ve bacak ekle (yürüyebilsin)</label>
+          <div class="colors">
+            <label for="shirtCol">Kıyafet <input id="shirtCol" type="color" value="#3b82f6"></label>
+            <label for="pantsCol">Pantolon <input id="pantsCol" type="color" value="#2b3a55"></label>
+            <label for="skinCol">Ten <input id="skinCol" type="color" value="#f7c6a3"></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Ağız ve göz yeri</h2>
+          <div class="seg" id="modeBtns">
+            <button type="button" data-mode="mouth" class="active">Ağız</button>
+            <button type="button" data-mode="eyeL">Sol göz</button>
+            <button type="button" data-mode="eyeR">Sağ göz</button>
+          </div>
+          <canvas id="ed" width="360" height="360" aria-label="Ağız ve göz yerleştirme alanı"></canvas>
+          <p class="hint">Üstteki düğmeyi seç, sonra resme dokun.</p>
+        </div>
+
+        <div class="card">
+          <h2>Ağız ve göz ayarı</h2>
+          <label><b><span>Ağız genişliği</span><output></output></b>
+            <input id="mw" type="range" min="5" max="40" value="14"></label>
+          <label><b><span>Açılma miktarı</span><output></output></b>
+            <input id="mo" type="range" min="20" max="200" value="100"></label>
+          <label><b><span>Ses hassasiyeti</span><output></output></b>
+            <input id="gain" type="range" min="1" max="12" value="5"></label>
+          <label><b><span>Baş hareketi</span><output></output></b>
+            <input id="bob" type="range" min="0" max="100" value="40"></label>
+          <label><b><span>Göz büyüklüğü</span><output></output></b>
+            <input id="eyeR" type="range" min="3" max="15" value="7"></label>
+          <label class="check" for="blinkOn"><input id="blinkOn" type="checkbox" checked> Göz kırpsın</label>
+          <div class="colors">
+            <label for="mcol">Ağız rengi <input id="mcol" type="color" value="#3a1218"></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- SAHNE -->
+      <section class="panel" id="panel-scene" hidden>
+        <div class="card">
+          <h2>Video boyutu</h2>
+          <select id="fmt" aria-label="Video boyutu">
+            <option value="p">Dikey 9:16 (Reels, Shorts, TikTok)</option>
+            <option value="s">Kare 1:1</option>
+            <option value="l">Yatay 16:9 (YouTube)</option>
+          </select>
+        </div>
+
+        <div class="card">
+          <h2>Sahneler</h2>
+          <div id="sceneList" class="chips"></div>
+          <div class="row">
+            <button type="button" id="prevScene">Önceki</button>
+            <button type="button" id="nextScene">Sonraki</button>
+          </div>
+          <label for="bgFile">Kendi arka plan resimlerini ekle
+            <input id="bgFile" type="file" accept="image/*" multiple>
+          </label>
+          <label class="check" for="autoScene"><input id="autoScene" type="checkbox"> Sahneler otomatik değişsin</label>
+          <label><b><span>Değişim süresi (sn)</span><output></output></b>
+            <input id="sceneSec" type="range" min="3" max="20" value="8"></label>
+        </div>
+
+        <div class="card">
+          <h2>Yürüme</h2>
+          <select id="walkMode" aria-label="Yürüme biçimi">
+            <option value="still">Duruyor</option>
+            <option value="follow">Yürüyor, arka plan kayıyor (kamera takip)</option>
+            <option value="cross">Yürüyor, ekranda gidip geliyor</option>
+          </select>
+          <label><b><span>Yürüme hızı</span><output></output></b>
+            <input id="speed" type="range" min="1" max="10" value="4"></label>
+        </div>
+      </section>
+
+      <!-- SES -->
+      <section class="panel" id="panel-audio" hidden>
+        <div class="card">
+          <h2>Ses dosyası</h2>
+          <label for="audFile">MP3, WAV veya M4A seç
+            <input id="audFile" type="file" accept="audio/*">
+          </label>
+          <audio id="aud" controls></audio>
+          <button type="button" id="demoBtn">Örnek sesle dene</button>
+        </div>
+        <div class="card">
+          <h2>Yazıdan konuştur</h2>
+          <textarea id="ttsText" rows="3" aria-label="Konuşulacak metin">Merhaba! Ben konuşan bir çizgi karakterim.</textarea>
+          <div class="row">
+            <button type="button" id="ttsBtn">Konuştur</button>
+            <button type="button" id="ttsStop">Durdur</button>
+          </div>
+          <p class="hint">Telefonun kendi sesi kullanılır. Bu ses videoya kaydedilemez, sadece önizleme içindir. Videolu çıktı için ses dosyası kullan.</p>
+        </div>
+      </section>
+
+      <!-- VİDEO -->
+      <section class="panel" id="panel-video" hidden>
+        <div class="card">
+          <h2>Videoya kaydet</h2>
+          <p class="hint">Ses dosyası bitince kayıt kendiliğinden durur. Ses yoksa 10 saniye kaydeder.</p>
+          <div class="row">
+            <button type="button" id="recBtn" class="primary">Kaydı başlat</button>
+            <button type="button" id="shareBtn" hidden>Paylaş / Kaydet</button>
+          </div>
+          <div id="out"></div>
+        </div>
+      </section>
+
+    </div>
+
+    <nav class="tabs" aria-label="Bölümler">
+      <button type="button" data-tab="char" class="active">Karakter</button>
+      <button type="button" data-tab="scene">Sahne</button>
+      <button type="button" data-tab="audio">Ses</button>
+      <button type="button" data-tab="video">Video</button>
+    </nav>
+  </div>
+</div>
+
+<script src="js/state.js"></script>
+<script src="js/character.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/recorder.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
